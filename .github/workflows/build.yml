@@ -20,7 +20,7 @@ jobs:
 
       - name: Build
         run: |
-          if [ -f Rozklad/gradlew ]; then cd Rozklad; fi
+          cd "$(dirname "$(find . -name gradlew -not -path './.git/*' | head -1)")"
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Rozklad.apk"
