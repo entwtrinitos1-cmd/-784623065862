@@ -27,7 +27,11 @@ jobs:
           mkdir -p app/src/main/res/font
           curl -fsSL -o /tmp/doto.ttf "https://github.com/google/fonts/raw/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
           fonttools varLib.instancer /tmp/doto.ttf wght=800 ROND=0 -o app/src/main/res/font/doto.ttf
-          ./gradlew assembleDebug --no-daemon
+          if ! ./gradlew assembleDebug --no-daemon > /tmp/build.log 2>&1; then
+            grep -E "e: |error:|What went wrong|FAILED|Exception|Caused by" -A3 /tmp/build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -30 /tmp/build.log
+            exit 1
+          fi
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Rozklad.apk"
 
       - uses: softprops/action-gh-release@v2
