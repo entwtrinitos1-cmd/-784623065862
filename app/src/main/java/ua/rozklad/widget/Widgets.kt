@@ -21,6 +21,9 @@ abstract class BaseWidget : AppWidgetProvider() {
     }
 }
 
+/** Квадратный 2×2: таймер и текущий урок. */
+class SmallWidget : BaseWidget()
+
 /** Компактный 4×2: текущий урок, таймер, следующий. */
 class NowWidget : BaseWidget()
 

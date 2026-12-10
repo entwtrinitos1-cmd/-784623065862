@@ -47,11 +47,13 @@ object WidgetUpdater {
         val mgr = AppWidgetManager.getInstance(c)
         val nowIds = mgr.getAppWidgetIds(ComponentName(c, NowWidget::class.java))
         val dayIds = mgr.getAppWidgetIds(ComponentName(c, DayWidget::class.java))
-        if (nowIds.isEmpty() && dayIds.isEmpty()) {
+        val smallIds = mgr.getAppWidgetIds(ComponentName(c, SmallWidget::class.java))
+        if (nowIds.isEmpty() && dayIds.isEmpty() && smallIds.isEmpty()) {
             cancelTick(c)
             return
         }
         val s = compute(c)
+        for (id in smallIds) mgr.updateAppWidget(id, renderSmall(c, s))
         for (id in nowIds) mgr.updateAppWidget(id, render(c, R.layout.widget_now, s, false))
         for (id in dayIds) mgr.updateAppWidget(id, render(c, R.layout.widget_day, s, true))
         scheduleTick(c, s.nextTickMillis)
@@ -156,13 +158,48 @@ object WidgetUpdater {
         )
     }
 
-    private fun render(c: Context, layout: Int, s: WidgetState, full: Boolean): RemoteViews {
-        val v = RemoteViews(c.packageName, layout)
+    private fun editIntent(c: Context): PendingIntent = PendingIntent.getActivity(
+        c, 0,
+        Intent(c, EditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    /** Таймер, полоска прогресса и красная точка — общие для всех размеров. */
+    private fun applyCommon(v: RemoteViews, s: WidgetState) {
         v.setTextViewText(R.id.status, s.status)
         v.setTextViewText(R.id.subject, s.subject)
         v.setTextViewText(R.id.time, s.time)
-        v.setTextViewText(R.id.next, s.next)
         v.setTextViewText(R.id.timer_label, s.timerLabel)
+        v.setViewVisibility(R.id.status_dot, if (s.isToday && s.currentIndex >= 0) View.VISIBLE else View.GONE)
+        if (s.targetMillis != null) {
+            val base = SystemClock.elapsedRealtime() + (s.targetMillis - System.currentTimeMillis())
+            v.setViewVisibility(R.id.timer, View.VISIBLE)
+            v.setViewVisibility(R.id.timer_static, View.GONE)
+            v.setChronometer(R.id.timer, base, null, true)
+            v.setChronometerCountDown(R.id.timer, true)
+        } else {
+            v.setViewVisibility(R.id.timer, View.GONE)
+            v.setViewVisibility(R.id.timer_static, View.VISIBLE)
+            v.setTextViewText(R.id.timer_static, "0")
+        }
+        v.setProgressBar(R.id.progress, 100, s.progress, false)
+    }
+
+    private fun renderSmall(c: Context, s: WidgetState): RemoteViews {
+        val v = RemoteViews(c.packageName, R.layout.widget_small)
+        applyCommon(v, s)
+        // В 2×2 мало места: коротко «урок 3» вместо «Зараз · урок 3».
+        v.setTextViewText(R.id.status, s.status.removePrefix("Зараз · "))
+        v.setViewVisibility(R.id.mode_small, if (s.mode == 1) View.VISIBLE else View.GONE)
+        v.setOnClickPendingIntent(R.id.root, editIntent(c))
+        return v
+    }
+
+    private fun render(c: Context, layout: Int, s: WidgetState, full: Boolean): RemoteViews {
+        val v = RemoteViews(c.packageName, layout)
+        applyCommon(v, s)
+        v.setTextViewText(R.id.status, s.status)
+        v.setTextViewText(R.id.next, s.next)
 
         when (s.mode) {
             1 -> {
@@ -182,25 +219,7 @@ object WidgetUpdater {
             }
         }
 
-        if (s.targetMillis != null) {
-            val base = SystemClock.elapsedRealtime() + (s.targetMillis - System.currentTimeMillis())
-            v.setViewVisibility(R.id.timer, View.VISIBLE)
-            v.setViewVisibility(R.id.timer_static, View.GONE)
-            v.setChronometer(R.id.timer, base, null, true)
-            v.setChronometerCountDown(R.id.timer, true)
-        } else {
-            v.setViewVisibility(R.id.timer, View.GONE)
-            v.setViewVisibility(R.id.timer_static, View.VISIBLE)
-            v.setTextViewText(R.id.timer_static, "0")
-        }
-        v.setProgressBar(R.id.progress, 100, s.progress, false)
-
-        val edit = PendingIntent.getActivity(
-            c, 0,
-            Intent(c, EditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        v.setOnClickPendingIntent(R.id.settings, edit)
+        v.setOnClickPendingIntent(R.id.settings, editIntent(c))
 
         if (full) {
             val list = Schedule.lessons(c, s.listDay)

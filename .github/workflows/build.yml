@@ -22,6 +22,11 @@ jobs:
         run: |
           cd "$(dirname "$(find . -name gradlew -not -path './.git/*' | head -1)")"
           chmod +x gradlew
+          # Точечный шрифт Doto (Google Fonts, OFL) — делаем жирную статичную версию.
+          pip install --quiet fonttools
+          mkdir -p app/src/main/res/font
+          curl -fsSL -o /tmp/doto.ttf "https://github.com/google/fonts/raw/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
+          fonttools varLib.instancer /tmp/doto.ttf wght=800 ROND=0 -o app/src/main/res/font/doto.ttf
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Rozklad.apk"
 

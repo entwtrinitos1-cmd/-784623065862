@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Розклад</string>
-    <string name="w_now">Розклад · Зараз</string>
+    <string name="w_small">Розклад · 2×2</string>
+    <string name="w_small_desc">Квадратний: таймер і поточний урок</string>
+    <string name="w_now">Розклад · 4×2</string>
     <string name="w_day">Розклад · День</string>
     <string name="w_now_desc">Поточний урок, таймер і наступний предмет</string>
     <string name="w_day_desc">Поточний урок і весь розклад на день</string>
