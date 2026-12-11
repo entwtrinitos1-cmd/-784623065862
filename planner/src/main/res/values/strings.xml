@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Розпорядок</string>
+    <string name="w_small">Розпорядок · 2×2</string>
+    <string name="w_small_desc">Поточна справа і таймер</string>
+    <string name="w_now">Розпорядок · 4×2</string>
+    <string name="w_day">Розпорядок · День</string>
+    <string name="w_now_desc">Поточна справа, таймер і що далі</string>
+    <string name="w_day_desc">Усі справи на день списком</string>
+    <string name="edit_title">Редагувати розпорядок</string>
+</resources>

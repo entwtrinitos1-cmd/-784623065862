@@ -23,16 +23,19 @@ jobs:
           cd "$(dirname "$(find . -name gradlew -not -path './.git/*' | head -1)")"
           chmod +x gradlew
           pip install --quiet fonttools
-          python3 tools/make_assets.py app/src/main/res
+          python3 tools/make_assets.py app/src/main/res planner/src/main/res
           if ! ./gradlew assembleDebug --no-daemon > /tmp/build.log 2>&1 && ! (sleep 20; ./gradlew assembleDebug --no-daemon > /tmp/build.log 2>&1); then
             grep -E "e: |error:|What went wrong|FAILED|Exception|Caused by" -A3 /tmp/build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
             tail -30 /tmp/build.log
             exit 1
           fi
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Rozklad.apk"
+          cp planner/build/outputs/apk/debug/planner-debug.apk "$GITHUB_WORKSPACE/Rozporyadok.apk"
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Розклад ${{ github.run_number }}
-          files: Rozklad.apk
+          files: |
+            Rozklad.apk
+            Rozporyadok.apk

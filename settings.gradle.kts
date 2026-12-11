@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Rozklad"
 include(":app")
+include(":planner")

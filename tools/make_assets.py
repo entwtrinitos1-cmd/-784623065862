@@ -6,16 +6,17 @@
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
 
-RES = sys.argv[1]  # путь к app/src/main/res
+RES_DIRS = sys.argv[1:]  # пути к .../src/main/res
 
 ICONS = [
     "coin", "book", "books", "triangle", "math-function", "atom", "device-laptop",
     "ball-football", "world", "pencil", "language", "building-castle", "hourglass",
-    "flask", "leaf", "palette", "school", "moon",
+    "flask", "leaf", "palette", "school", "moon", "chef-hat", "run", "calendar-event",
 ]
 
 # ---------- иконки ----------
@@ -51,7 +52,6 @@ def to_paths(svg: str):
     return paths
 
 
-os.makedirs(f"{RES}/drawable", exist_ok=True)
 for n in ICONS:
     cands = [f"/tmp/tabler/package/icons/outline/{n}.svg", f"/tmp/tabler/package/icons/{n}.svg"]
     path = next((c for c in cands if os.path.exists(c)), None)
@@ -73,12 +73,13 @@ for n in ICONS:
         '    android:viewportWidth="24" android:viewportHeight="24">\n'
         f"{body}\n</vector>\n"
     )
-    with open(f"{RES}/drawable/ti_{n.replace('-', '_')}.xml", "w") as f:
-        f.write(xml)
+    for RES in RES_DIRS:
+        os.makedirs(f"{RES}/drawable", exist_ok=True)
+        with open(f"{RES}/drawable/ti_{n.replace('-', '_')}.xml", "w") as f:
+            f.write(xml)
 print("icons ok:", len(ICONS))
 
 # ---------- шрифт ----------
-os.makedirs(f"{RES}/font", exist_ok=True)
 subprocess.run(
     ["curl", "-fsSL", "-o", "/tmp/doto.ttf",
      "https://github.com/google/fonts/raw/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"],
@@ -86,7 +87,10 @@ subprocess.run(
 )
 subprocess.run(
     ["fonttools", "varLib.instancer", "/tmp/doto.ttf", "wght=800", "ROND=0",
-     "-o", f"{RES}/font/doto.ttf"],
+     "-o", "/tmp/doto800.ttf"],
     check=True,
 )
+for RES in RES_DIRS:
+    os.makedirs(f"{RES}/font", exist_ok=True)
+    shutil.copy("/tmp/doto800.ttf", f"{RES}/font/doto.ttf")
 print("font ok")
