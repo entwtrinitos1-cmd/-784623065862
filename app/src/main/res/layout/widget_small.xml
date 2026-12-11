@@ -5,19 +5,16 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="18dp"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <ImageView
-            android:id="@+id/status_dot"
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_marginEnd="7dp"
-            android:src="@drawable/red_dot" />
         <TextView
             android:id="@+id/status"
             android:layout_width="0dp"
@@ -25,62 +22,74 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:includeFontPadding="false"
-            android:letterSpacing="0.12"
+            android:letterSpacing="0.14"
             android:maxLines="1"
-            android:text="Урок 3"
+            android:text="Зараз · урок 3"
             android:textAllCaps="true"
-            android:textColor="#8E8F94"
+            android:textColor="#8A8A8A"
             android:textSize="10sp" />
         <TextView
-            android:id="@+id/mode_small"
+            android:id="@+id/mode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@drawable/pill_red"
             android:includeFontPadding="false"
-            android:letterSpacing="0.12"
+            android:paddingStart="6dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="2dp"
             android:text="ДС"
             android:textColor="#FF5A5F"
             android:textSize="10sp"
             android:visibility="gone" />
     </LinearLayout>
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/timer_img"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-        <TextView
+        android:orientation="vertical" />
+    <ImageView
+        android:id="@+id/timer_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    <TextView
         android:id="@+id/timer_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:letterSpacing="0.14"
         android:maxLines="1"
         android:ellipsize="end"
-        android:includeFontPadding="false"
         android:text="хв до кінця"
-        android:textColor="#8E8F94"
-        android:textSize="10sp"
         android:textAllCaps="true"
-        android:letterSpacing="0.12"
-        android:layout_marginTop="6dp" />
-    </LinearLayout>
-
+        android:textColor="#8A8A8A"
+        android:textSize="10sp"
+        android:layout_marginTop="5dp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical" />
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="8dp" />
+        <FrameLayout
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/circle_bg">
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ti_atom" />
+        </FrameLayout>
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
             <TextView
@@ -102,20 +111,17 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="10:00 – 10:45"
-                android:textColor="#8E8F94"
+                android:textColor="#8A8A8A"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
-
     <ProgressBar
         android:id="@+id/progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
+        android:layout_height="4dp"
         android:layout_marginTop="10dp"
         android:max="100"
         android:progress="40"
-        android:progressBackgroundTint="#303135"
-        android:progressTint="#D71921" />
-
+        android:progressDrawable="@drawable/progress_round" />
 </LinearLayout>

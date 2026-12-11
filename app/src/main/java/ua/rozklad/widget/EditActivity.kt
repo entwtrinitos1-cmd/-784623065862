@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -29,7 +28,6 @@ class EditActivity : Activity() {
     private lateinit var lenField: EditText
     private lateinit var breakField: EditText
     private lateinit var gapField: EditText
-    private lateinit var emojiBox: CheckBox
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,12 +84,6 @@ class EditActivity : Activity() {
         root.addView(hint("Вікно між очними і дистанційними, хв"))
         gapField = single(Schedule.gap(this).toString(), InputType.TYPE_CLASS_NUMBER)
         root.addView(gapField)
-
-        emojiBox = CheckBox(this).apply {
-            text = "Емодзі біля предметів"
-            isChecked = Schedule.useEmoji(this@EditActivity)
-        }
-        root.addView(emojiBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = (16 * dp).toInt() })
 
         root.addView(Button(this).apply {
             text = "Зберегти"
@@ -157,7 +149,6 @@ class EditActivity : Activity() {
         e.putInt(Schedule.KEY_LEN, len)
         e.putInt(Schedule.KEY_BREAK, brk)
         e.putInt(Schedule.KEY_GAP, gap)
-        e.putBoolean(Schedule.KEY_EMOJI, emojiBox.isChecked)
         e.apply()
 
         WidgetUpdater.updateAll(this)

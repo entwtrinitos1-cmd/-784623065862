@@ -6,6 +6,6 @@
     <string name="w_now">Розклад · 4×2</string>
     <string name="w_day">Розклад · День</string>
     <string name="w_now_desc">Поточний урок, таймер і наступний предмет</string>
-    <string name="w_day_desc">Поточний урок і весь розклад на день</string>
+    <string name="w_day_desc">Розклад на день списком</string>
     <string name="edit_title">Редагувати розклад</string>
 </resources>
