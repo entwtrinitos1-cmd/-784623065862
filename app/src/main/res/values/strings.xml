@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Розклад</string>
+    <string name="app_name">Розклад 2</string>
     <string name="w_small">Розклад · 2×2</string>
     <string name="w_small_desc">Квадратний: таймер і поточний урок</string>
     <string name="w_now">Розклад · 4×2</string>

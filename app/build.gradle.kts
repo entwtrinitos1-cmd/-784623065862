@@ -10,7 +10,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ua.rozklad.widget"
+        applicationId = "ua.rozklad.nothing"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
