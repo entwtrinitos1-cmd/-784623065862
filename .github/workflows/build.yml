@@ -22,11 +22,6 @@ jobs:
         run: |
           cd "$(dirname "$(find . -name gradlew -not -path './.git/*' | head -1)")"
           chmod +x gradlew
-          # Точечный шрифт Doto (Google Fonts, OFL) — делаем жирную статичную версию.
-          pip install --quiet fonttools
-          mkdir -p app/src/main/res/font
-          curl -fsSL -o /tmp/doto.ttf "https://github.com/google/fonts/raw/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
-          fonttools varLib.instancer /tmp/doto.ttf wght=700 ROND=100 -o app/src/main/res/font/doto.ttf
           if ! ./gradlew assembleDebug --no-daemon > /tmp/build.log 2>&1; then
             grep -E "e: |error:|What went wrong|FAILED|Exception|Caused by" -A3 /tmp/build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
             tail -30 /tmp/build.log

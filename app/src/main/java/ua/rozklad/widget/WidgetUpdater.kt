@@ -8,8 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.view.View
 import android.widget.RemoteViews
 import java.time.LocalDateTime
@@ -22,6 +23,7 @@ data class WidgetState(
     val subject: String,
     val time: String,
     val mode: Int,              // 0 очно, 1 дистанційно, -1 вільно
+    val icon: String,           // эмодзи предмета (рисуется монохромным)
     val big: String,            // большое точечное число
     val bigLabel: String,
     val next: String,
@@ -45,6 +47,7 @@ object WidgetUpdater {
 
     private val ROWS = intArrayOf(R.id.row0, R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5, R.id.row6, R.id.row7, R.id.row8, R.id.row9)
     private val NAMES = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7, R.id.n8, R.id.n9)
+    private val ICONS = intArrayOf(R.id.i0, R.id.i1, R.id.i2, R.id.i3, R.id.i4, R.id.i5, R.id.i6, R.id.i7, R.id.i8, R.id.i9)
     private val TIMES = intArrayOf(R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5, R.id.t6, R.id.t7, R.id.t8, R.id.t9)
 
     fun updateAll(c: Context) {
@@ -64,8 +67,7 @@ object WidgetUpdater {
         scheduleTick(c, s.nextTickMillis)
     }
 
-    fun label(c: Context, name: String) =
-        if (Schedule.useEmoji(c)) Schedule.withEmoji(name) else name
+    fun label(@Suppress("UNUSED_PARAMETER") c: Context, name: String) = name
 
     fun compute(c: Context): WidgetState {
         val now = LocalDateTime.now()
@@ -86,13 +88,14 @@ object WidgetUpdater {
             val l = today[cur]
             val n = today.getOrNull(cur + 1)
             return WidgetState(
-                status = "Зараз · урок ${cur + 1}",
+                status = "Урок ${cur + 1}",
                 subject = lbl(l.name),
                 time = "${Schedule.fmt(l.start)} – ${Schedule.fmt(l.end)}",
                 mode = if (l.distance) 1 else 0,
+                icon = Schedule.emoji(l.name),
                 big = minutesUntil(l.end).toString(),
                 bigLabel = "хв до кінця",
-                next = if (n != null) "${lbl(n.name)} · ${Schedule.fmt(n.start)}" else "Кінець дня",
+                next = if (n != null) "Далі: ${lbl(n.name)} · ${Schedule.fmt(n.start)}" else "Останній урок",
                 progress = ((sec - l.start * 60) * 100 / ((l.end - l.start) * 60)).coerceIn(0, 100),
                 listDay = day,
                 listTitle = Schedule.DAY_NAMES[day],
@@ -123,9 +126,10 @@ object WidgetUpdater {
                 subject = lbl(l.name),
                 time = "${Schedule.fmt(l.start)} – ${Schedule.fmt(l.end)}",
                 mode = if (l.distance) 1 else 0,
+                icon = Schedule.emoji(l.name),
                 big = if (far) Schedule.fmt(l.start) else minutesUntil(l.start).toString(),
                 bigLabel = if (far) "початок" else "хв до початку",
-                next = if (n2 != null) "${lbl(n2.name)} · ${Schedule.fmt(n2.start)}" else "Кінець дня",
+                next = if (n2 != null) "Далі: ${lbl(n2.name)} · ${Schedule.fmt(n2.start)}" else "Останній урок",
                 progress = progress,
                 listDay = day,
                 listTitle = Schedule.DAY_NAMES[day],
@@ -145,7 +149,7 @@ object WidgetUpdater {
         }
         val nextMidnight = midnight + 24 * 60 * 60_000L + 60_000L
         if (nd < 0) {
-            return WidgetState("Розклад порожній", "Додай уроки", "Натисни олівець", -1, "—",
+            return WidgetState("Розклад порожній", "Додай уроки", "Натисни олівець", -1, "📚", "—",
                 "", "—", 0, day, Schedule.DAY_NAMES[day], true, m, -1, nextMidnight)
         }
         val first = Schedule.lessons(c, nd).first()
@@ -155,9 +159,10 @@ object WidgetUpdater {
             subject = "Відпочивай",
             time = "$whenText: ${lbl(first.name)}",
             mode = -1,
+            icon = "🌙",
             big = Schedule.fmt(first.start),
             bigLabel = whenText.lowercase(),
-            next = "${lbl(first.name)} · ${Schedule.fmt(first.start)}",
+            next = "Перший: ${Schedule.fmt(first.start)}",
             progress = 100,
             listDay = nd,
             listTitle = "$whenText · ${Schedule.DAY_NAMES[nd]}",
@@ -168,31 +173,61 @@ object WidgetUpdater {
         )
     }
 
-    /**
-     * Точечные цифры рисуем картинкой: лаунчеры часто не грузят шрифты приложения,
-     * а картинка выглядит одинаково везде.
-     */
+    /** Цифры 5×7 из круглых точек — как на виджетах Nothing. */
+    private val GLYPHS: Map<Char, Array<String>> = mapOf(
+        '0' to arrayOf("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+        '1' to arrayOf("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+        '2' to arrayOf("01110", "10001", "00001", "00010", "00100", "01000", "11111"),
+        '3' to arrayOf("11111", "00010", "00100", "00010", "00001", "10001", "01110"),
+        '4' to arrayOf("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+        '5' to arrayOf("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+        '6' to arrayOf("00110", "01000", "10000", "11110", "10001", "10001", "01110"),
+        '7' to arrayOf("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+        '8' to arrayOf("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+        '9' to arrayOf("01110", "10001", "10001", "01111", "00001", "00010", "01100"),
+        ':' to arrayOf("0", "0", "1", "0", "1", "0", "0"),
+        '—' to arrayOf("000", "000", "000", "111", "000", "000", "000")
+    )
+
     private fun dotBitmap(c: Context, text: String): Bitmap {
-        val tf = try {
-            c.resources.getFont(R.font.doto)
-        } catch (e: Exception) {
-            Typeface.MONOSPACE
-        }
         val d = c.resources.displayMetrics.density
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = tf
-            textSize = 64 * d
-            color = WHITE
-            letterSpacing = 0.04f
+        val cell = (if (text.length <= 2) 6f else 4f) * d
+        val glyphs = text.mapNotNull { GLYPHS[it] }.ifEmpty { listOf(GLYPHS['—']!!) }
+        val cols = glyphs.sumOf { it[0].length } + (glyphs.size - 1)
+        val bmp = Bitmap.createBitmap((cols * cell).toInt() + 1, (7 * cell).toInt() + 1, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHITE }
+        val r = cell * 0.38f
+        var x = 0f
+        for (g in glyphs) {
+            for (row in 0 until 7) for (col in g[row].indices) {
+                if (g[row][col] == '1') canvas.drawCircle(x + (col + 0.5f) * cell, (row + 0.5f) * cell, r, p)
+            }
+            x += (g[0].length + 1) * cell
         }
-        // Обрезаем пустоту сверху/снизу: цифры занимают примерно от ascent цифры до baseline.
-        val bounds = android.graphics.Rect()
-        p.getTextBounds(text, 0, text.length, bounds)
-        val w = ceil(p.measureText(text)).toInt().coerceAtLeast(1)
-        val h = (bounds.height() + 4 * d).toInt().coerceAtLeast(1)
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        Canvas(bmp).drawText(text, 0f, -bounds.top + 2 * d, p)
         return bmp
+    }
+
+    /** Эмодзи в монохроме: обесцвечиваем, чтобы не выбивалось из стиля Nothing. */
+    private fun iconBitmap(c: Context, emoji: String, sizeDp: Int, circle: Boolean): Bitmap {
+        val s = (sizeDp * c.resources.displayMetrics.density).toInt().coerceAtLeast(8)
+        val glyph = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = s * (if (circle) 0.5f else 0.8f)
+            textAlign = Paint.Align.CENTER
+        }
+        val fm = tp.fontMetrics
+        Canvas(glyph).drawText(emoji, s / 2f, s / 2f - (fm.ascent + fm.descent) / 2f, tp)
+
+        val out = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        if (circle) {
+            canvas.drawCircle(s / 2f, s / 2f, s / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E2F33.toInt() })
+        }
+        val cm = ColorMatrix().apply { setSaturation(0f) }
+        cm.postConcat(ColorMatrix().apply { setScale(1.35f, 1.35f, 1.35f, 1f) })
+        canvas.drawBitmap(glyph, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = ColorMatrixColorFilter(cm) })
+        return out
     }
 
     private fun editIntent(c: Context): PendingIntent = PendingIntent.getActivity(
@@ -201,29 +236,33 @@ object WidgetUpdater {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    private fun applyCommon(v: RemoteViews, s: WidgetState, dots: Bitmap) {
+    private fun applyCommon(c: Context, v: RemoteViews, s: WidgetState, dots: Bitmap) {
         v.setTextViewText(R.id.status, s.status)
         v.setTextViewText(R.id.subject, s.subject)
         v.setTextViewText(R.id.time, s.time)
         v.setTextViewText(R.id.timer_label, s.bigLabel)
         v.setImageViewBitmap(R.id.timer_img, dots)
+        if (Schedule.useEmoji(c)) {
+            v.setViewVisibility(R.id.icon, View.VISIBLE)
+            v.setImageViewBitmap(R.id.icon, iconBitmap(c, s.icon, 30, true))
+        } else {
+            v.setViewVisibility(R.id.icon, View.GONE)
+        }
         v.setViewVisibility(R.id.status_dot, if (s.isToday && s.currentIndex >= 0) View.VISIBLE else View.GONE)
         v.setProgressBar(R.id.progress, 100, s.progress, false)
     }
 
     private fun renderSmall(c: Context, s: WidgetState, dots: Bitmap): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_small)
-        applyCommon(v, s, dots)
-        // В 2×2 мало места: «урок 3» вместо «Зараз · урок 3».
-        v.setTextViewText(R.id.status, s.status.removePrefix("Зараз · "))
-        v.setViewVisibility(R.id.mode_small, if (s.mode == 1) View.VISIBLE else View.GONE)
+        applyCommon(c, v, s, dots)
+                v.setViewVisibility(R.id.mode_small, if (s.mode == 1) View.VISIBLE else View.GONE)
         v.setOnClickPendingIntent(R.id.root, editIntent(c))
         return v
     }
 
     private fun render(c: Context, layout: Int, s: WidgetState, dots: Bitmap, full: Boolean): RemoteViews {
         val v = RemoteViews(c.packageName, layout)
-        applyCommon(v, s, dots)
+        applyCommon(c, v, s, dots)
         v.setTextViewText(R.id.next, s.next)
 
         when (s.mode) {
@@ -260,6 +299,12 @@ object WidgetUpdater {
                 val current = s.isToday && i == s.currentIndex
                 val prefix = if (current) "● " else ""
                 v.setTextViewText(NAMES[i], prefix + label(c, l.name))
+                if (Schedule.useEmoji(c)) {
+                    v.setViewVisibility(ICONS[i], View.VISIBLE)
+                    v.setImageViewBitmap(ICONS[i], iconBitmap(c, Schedule.emoji(l.name), 18, false))
+                } else {
+                    v.setViewVisibility(ICONS[i], View.GONE)
+                }
                 v.setTextViewText(TIMES[i], (if (l.distance) "ДС " else "") + Schedule.fmt(l.start))
                 val nameColor = when {
                     current -> WHITE
