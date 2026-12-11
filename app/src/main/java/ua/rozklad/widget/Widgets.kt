@@ -9,7 +9,13 @@ import android.content.Intent
 abstract class BaseWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == WidgetUpdater.ACTION_TICK) WidgetUpdater.updateAll(context)
+        when (intent.action) {
+            WidgetUpdater.ACTION_TICK,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> WidgetUpdater.updateAll(context)
+        }
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {

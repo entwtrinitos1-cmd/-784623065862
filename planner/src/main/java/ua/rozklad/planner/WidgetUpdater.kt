@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -316,7 +317,13 @@ object WidgetUpdater {
     private fun scheduleTick(c: Context, atMillis: Long) {
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val at = maxOf(atMillis, System.currentTimeMillis() + 5_000L)
-        am.setWindow(AlarmManager.RTC, at, 15_000L, tickIntent(c))
+        val pi = tickIntent(c)
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+            // Точный будильник срабатывает вовремя даже для «спящих» приложений.
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
+        } else {
+            am.setWindow(AlarmManager.RTC, at, 15_000L, pi)
+        }
     }
 
     private fun cancelTick(c: Context) {
