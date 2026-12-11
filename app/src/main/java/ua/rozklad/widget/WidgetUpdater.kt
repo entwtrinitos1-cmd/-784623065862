@@ -6,11 +6,15 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.view.View
 import android.widget.RemoteViews
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.math.ceil
 
 /** Что показывать на виджете в данный момент. */
 data class WidgetState(
@@ -18,8 +22,8 @@ data class WidgetState(
     val subject: String,
     val time: String,
     val mode: Int,              // 0 очно, 1 дистанційно, -1 вільно
-    val targetMillis: Long?,    // момент, до которого идёт обратный отсчёт
-    val timerLabel: String,
+    val big: String,            // большое точечное число
+    val bigLabel: String,
     val next: String,
     val progress: Int,
     val listDay: Int,           // какой день показывать списком
@@ -35,7 +39,7 @@ object WidgetUpdater {
 
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val LIGHT = 0xFFD8D8D8.toInt()
-    private const val DIM = 0xFF555555.toInt()
+    private const val DIM = 0xFF5A5B60.toInt()
     private const val GRAY = 0xFFBBBBBB.toInt()
     private const val RED = 0xFFFF5A5F.toInt()
 
@@ -53,11 +57,15 @@ object WidgetUpdater {
             return
         }
         val s = compute(c)
-        for (id in smallIds) mgr.updateAppWidget(id, renderSmall(c, s))
-        for (id in nowIds) mgr.updateAppWidget(id, render(c, R.layout.widget_now, s, false))
-        for (id in dayIds) mgr.updateAppWidget(id, render(c, R.layout.widget_day, s, true))
+        val dots = dotBitmap(c, s.big)
+        for (id in smallIds) mgr.updateAppWidget(id, renderSmall(c, s, dots))
+        for (id in nowIds) mgr.updateAppWidget(id, render(c, R.layout.widget_now, s, dots, false))
+        for (id in dayIds) mgr.updateAppWidget(id, render(c, R.layout.widget_day, s, dots, true))
         scheduleTick(c, s.nextTickMillis)
     }
+
+    fun label(c: Context, name: String) =
+        if (Schedule.useEmoji(c)) Schedule.withEmoji(name) else name
 
     fun compute(c: Context): WidgetState {
         val now = LocalDateTime.now()
@@ -70,6 +78,8 @@ object WidgetUpdater {
         val nextMinute = midnight + (m + 1) * 60_000L
 
         fun at(min: Int) = midnight + min * 60_000L
+        fun minutesUntil(min: Int) = ceil((min * 60 - sec) / 60.0).toInt().coerceAtLeast(0)
+        fun lbl(n: String) = label(c, n)
 
         val cur = today.indexOfFirst { m >= it.start && m < it.end }
         if (cur >= 0) {
@@ -77,12 +87,12 @@ object WidgetUpdater {
             val n = today.getOrNull(cur + 1)
             return WidgetState(
                 status = "Зараз · урок ${cur + 1}",
-                subject = Schedule.withEmoji(l.name),
+                subject = lbl(l.name),
                 time = "${Schedule.fmt(l.start)} – ${Schedule.fmt(l.end)}",
                 mode = if (l.distance) 1 else 0,
-                targetMillis = at(l.end),
-                timerLabel = "до кінця",
-                next = if (n != null) "${Schedule.withEmoji(n.name)} · ${Schedule.fmt(n.start)}" else "Кінець дня",
+                big = minutesUntil(l.end).toString(),
+                bigLabel = "хв до кінця",
+                next = if (n != null) "${lbl(n.name)} · ${Schedule.fmt(n.start)}" else "Кінець дня",
                 progress = ((sec - l.start * 60) * 100 / ((l.end - l.start) * 60)).coerceIn(0, 100),
                 listDay = day,
                 listTitle = Schedule.DAY_NAMES[day],
@@ -106,23 +116,23 @@ object WidgetUpdater {
             val n2 = today.getOrNull(nx + 1)
             val progress = if (prev == null) 0
             else ((sec - prev.end * 60) * 100 / ((l.start - prev.end) * 60)).coerceIn(0, 100)
-            // До первого урока далеко — не будим телефон каждую минуту.
-            val tick = if (prev == null && l.start - m > 60) at(l.start - 60) else minOf(nextMinute, at(l.start))
+            // До первого урока больше часа — показываем время начала, а не минуты.
+            val far = prev == null && l.start - m > 60
             return WidgetState(
                 status = status,
-                subject = Schedule.withEmoji(l.name),
+                subject = lbl(l.name),
                 time = "${Schedule.fmt(l.start)} – ${Schedule.fmt(l.end)}",
                 mode = if (l.distance) 1 else 0,
-                targetMillis = at(l.start),
-                timerLabel = "до початку",
-                next = if (n2 != null) "${Schedule.withEmoji(n2.name)} · ${Schedule.fmt(n2.start)}" else "Кінець дня",
+                big = if (far) Schedule.fmt(l.start) else minutesUntil(l.start).toString(),
+                bigLabel = if (far) "початок" else "хв до початку",
+                next = if (n2 != null) "${lbl(n2.name)} · ${Schedule.fmt(n2.start)}" else "Кінець дня",
                 progress = progress,
                 listDay = day,
                 listTitle = Schedule.DAY_NAMES[day],
                 isToday = true,
                 nowMin = m,
                 currentIndex = -1,
-                nextTickMillis = tick
+                nextTickMillis = if (far) at(l.start - 60) else minOf(nextMinute, at(l.start))
             )
         }
 
@@ -135,19 +145,19 @@ object WidgetUpdater {
         }
         val nextMidnight = midnight + 24 * 60 * 60_000L + 60_000L
         if (nd < 0) {
-            return WidgetState("Розклад порожній", "📚 Додай уроки", "Натисни олівець угорі", -1, null,
+            return WidgetState("Розклад порожній", "Додай уроки", "Натисни олівець", -1, "—",
                 "", "—", 0, day, Schedule.DAY_NAMES[day], true, m, -1, nextMidnight)
         }
         val first = Schedule.lessons(c, nd).first()
         val whenText = if (offset == 1) "Завтра" else Schedule.DAY_NAMES[nd]
         return WidgetState(
             status = if (today.isEmpty()) "Вихідний" else "Уроки закінчились",
-            subject = if (today.isEmpty()) "😴 Відпочивай" else "🌙 Відпочивай",
-            time = "$whenText: ${Schedule.DAY_NAMES[nd].lowercase()}",
+            subject = "Відпочивай",
+            time = "$whenText: ${lbl(first.name)}",
             mode = -1,
-            targetMillis = null,
-            timerLabel = "уроків лишилось",
-            next = "${Schedule.withEmoji(first.name)} · ${Schedule.fmt(first.start)}",
+            big = Schedule.fmt(first.start),
+            bigLabel = whenText.lowercase(),
+            next = "${lbl(first.name)} · ${Schedule.fmt(first.start)}",
             progress = 100,
             listDay = nd,
             listTitle = "$whenText · ${Schedule.DAY_NAMES[nd]}",
@@ -158,47 +168,62 @@ object WidgetUpdater {
         )
     }
 
+    /**
+     * Точечные цифры рисуем картинкой: лаунчеры часто не грузят шрифты приложения,
+     * а картинка выглядит одинаково везде.
+     */
+    private fun dotBitmap(c: Context, text: String): Bitmap {
+        val tf = try {
+            c.resources.getFont(R.font.doto)
+        } catch (e: Exception) {
+            Typeface.MONOSPACE
+        }
+        val d = c.resources.displayMetrics.density
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = tf
+            textSize = 64 * d
+            color = WHITE
+            letterSpacing = 0.04f
+        }
+        // Обрезаем пустоту сверху/снизу: цифры занимают примерно от ascent цифры до baseline.
+        val bounds = android.graphics.Rect()
+        p.getTextBounds(text, 0, text.length, bounds)
+        val w = ceil(p.measureText(text)).toInt().coerceAtLeast(1)
+        val h = (bounds.height() + 4 * d).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(bmp).drawText(text, 0f, -bounds.top + 2 * d, p)
+        return bmp
+    }
+
     private fun editIntent(c: Context): PendingIntent = PendingIntent.getActivity(
         c, 0,
         Intent(c, EditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    /** Таймер, полоска прогресса и красная точка — общие для всех размеров. */
-    private fun applyCommon(v: RemoteViews, s: WidgetState) {
+    private fun applyCommon(v: RemoteViews, s: WidgetState, dots: Bitmap) {
         v.setTextViewText(R.id.status, s.status)
         v.setTextViewText(R.id.subject, s.subject)
         v.setTextViewText(R.id.time, s.time)
-        v.setTextViewText(R.id.timer_label, s.timerLabel)
+        v.setTextViewText(R.id.timer_label, s.bigLabel)
+        v.setImageViewBitmap(R.id.timer_img, dots)
         v.setViewVisibility(R.id.status_dot, if (s.isToday && s.currentIndex >= 0) View.VISIBLE else View.GONE)
-        if (s.targetMillis != null) {
-            val base = SystemClock.elapsedRealtime() + (s.targetMillis - System.currentTimeMillis())
-            v.setViewVisibility(R.id.timer, View.VISIBLE)
-            v.setViewVisibility(R.id.timer_static, View.GONE)
-            v.setChronometer(R.id.timer, base, null, true)
-            v.setChronometerCountDown(R.id.timer, true)
-        } else {
-            v.setViewVisibility(R.id.timer, View.GONE)
-            v.setViewVisibility(R.id.timer_static, View.VISIBLE)
-            v.setTextViewText(R.id.timer_static, "0")
-        }
         v.setProgressBar(R.id.progress, 100, s.progress, false)
     }
 
-    private fun renderSmall(c: Context, s: WidgetState): RemoteViews {
+    private fun renderSmall(c: Context, s: WidgetState, dots: Bitmap): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_small)
-        applyCommon(v, s)
-        // В 2×2 мало места: коротко «урок 3» вместо «Зараз · урок 3».
+        applyCommon(v, s, dots)
+        // В 2×2 мало места: «урок 3» вместо «Зараз · урок 3».
         v.setTextViewText(R.id.status, s.status.removePrefix("Зараз · "))
         v.setViewVisibility(R.id.mode_small, if (s.mode == 1) View.VISIBLE else View.GONE)
         v.setOnClickPendingIntent(R.id.root, editIntent(c))
         return v
     }
 
-    private fun render(c: Context, layout: Int, s: WidgetState, full: Boolean): RemoteViews {
+    private fun render(c: Context, layout: Int, s: WidgetState, dots: Bitmap, full: Boolean): RemoteViews {
         val v = RemoteViews(c.packageName, layout)
-        applyCommon(v, s)
-        v.setTextViewText(R.id.status, s.status)
+        applyCommon(v, s, dots)
         v.setTextViewText(R.id.next, s.next)
 
         when (s.mode) {
@@ -218,7 +243,6 @@ object WidgetUpdater {
                 v.setInt(R.id.mode, "setBackgroundResource", R.drawable.pill_gray)
             }
         }
-
         v.setOnClickPendingIntent(R.id.settings, editIntent(c))
 
         if (full) {
@@ -235,7 +259,7 @@ object WidgetUpdater {
                 val done = s.isToday && s.nowMin >= l.end
                 val current = s.isToday && i == s.currentIndex
                 val prefix = if (current) "● " else ""
-                v.setTextViewText(NAMES[i], prefix + Schedule.withEmoji(l.name))
+                v.setTextViewText(NAMES[i], prefix + label(c, l.name))
                 v.setTextViewText(TIMES[i], (if (l.distance) "ДС " else "") + Schedule.fmt(l.start))
                 val nameColor = when {
                     current -> WHITE

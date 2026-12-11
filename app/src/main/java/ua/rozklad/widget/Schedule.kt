@@ -37,6 +37,7 @@ object Schedule {
     const val KEY_LEN = "len"
     const val KEY_BREAK = "brk"
     const val KEY_GAP = "gap"
+    const val KEY_EMOJI = "emoji"
 
     fun prefs(c: Context): SharedPreferences =
         c.getSharedPreferences("rozklad", Context.MODE_PRIVATE)
@@ -51,6 +52,7 @@ object Schedule {
     fun lessonLen(c: Context) = prefs(c).getInt(KEY_LEN, 45)
     fun breakLen(c: Context) = prefs(c).getInt(KEY_BREAK, 15)
     fun gap(c: Context) = prefs(c).getInt(KEY_GAP, 60)
+    fun useEmoji(c: Context) = prefs(c).getBoolean(KEY_EMOJI, false)
 
     private fun split(s: String) = s.lines().map { it.trim() }.filter { it.isNotEmpty() }
 

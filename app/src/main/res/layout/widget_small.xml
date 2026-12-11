@@ -45,32 +45,12 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-        <Chronometer
-            android:id="@+id/timer"
+        <ImageView
+            android:id="@+id/timer_img"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:autoSizeMaxTextSize="52sp"
-            android:autoSizeMinTextSize="20sp"
-            android:autoSizeStepGranularity="2sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/doto"
-            android:gravity="center_vertical|start"
-            android:maxLines="1"
-            android:textColor="#FFFFFF" />
-        <TextView
-            android:id="@+id/timer_static"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:autoSizeMaxTextSize="52sp"
-            android:autoSizeMinTextSize="20sp"
-            android:autoSizeStepGranularity="2sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="@font/doto"
-            android:gravity="center_vertical|start"
-            android:maxLines="1"
-            android:text="0"
-            android:textColor="#FFFFFF"
-            android:visibility="gone" />
+            android:layout_height="58dp"
+            android:layout_gravity="center_vertical"
+            android:scaleType="fitStart" />
     </FrameLayout>
 
     <TextView
@@ -111,6 +91,6 @@
         android:layout_marginTop="6dp"
         android:max="100"
         android:progress="30"
-        android:progressBackgroundTint="#2A2A2A"
+        android:progressBackgroundTint="#303135"
         android:progressTint="#D71921" />
 </LinearLayout>

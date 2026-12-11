@@ -82,22 +82,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
-            <Chronometer
-                android:id="@+id/timer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/doto"
-                android:textColor="#FFFFFF"
-                android:textSize="40sp" />
-            <TextView
-                android:id="@+id/timer_static"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/doto"
-                android:text="—"
-                android:textColor="#FFFFFF"
-                android:textSize="40sp"
-                android:visibility="gone" />
+            <ImageView
+                android:id="@+id/timer_img"
+                android:layout_width="170dp"
+                android:layout_height="46dp"
+                android:scaleType="fitStart" />
             <TextView
                 android:id="@+id/timer_label"
                 android:layout_width="wrap_content"
@@ -142,7 +131,7 @@
         android:layout_marginTop="10dp"
         android:max="100"
         android:progress="30"
-        android:progressBackgroundTint="#2A2A2A"
+        android:progressBackgroundTint="#303135"
         android:progressTint="#D71921" />
 
 </LinearLayout>
