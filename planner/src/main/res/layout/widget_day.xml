@@ -41,7 +41,7 @@
     <ImageView
         android:id="@+id/sep0"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -51,8 +51,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i0"
             android:layout_width="16dp"
@@ -79,7 +79,7 @@
     <ImageView
         android:id="@+id/sep1"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -89,8 +89,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i1"
             android:layout_width="16dp"
@@ -117,7 +117,7 @@
     <ImageView
         android:id="@+id/sep2"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -127,8 +127,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i2"
             android:layout_width="16dp"
@@ -155,7 +155,7 @@
     <ImageView
         android:id="@+id/sep3"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -165,8 +165,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i3"
             android:layout_width="16dp"
@@ -193,7 +193,7 @@
     <ImageView
         android:id="@+id/sep4"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -203,8 +203,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i4"
             android:layout_width="16dp"
@@ -231,7 +231,7 @@
     <ImageView
         android:id="@+id/sep5"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -241,8 +241,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i5"
             android:layout_width="16dp"
@@ -269,7 +269,7 @@
     <ImageView
         android:id="@+id/sep6"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -279,8 +279,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i6"
             android:layout_width="16dp"
@@ -307,7 +307,7 @@
     <ImageView
         android:id="@+id/sep7"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -317,8 +317,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i7"
             android:layout_width="16dp"
@@ -345,7 +345,7 @@
     <ImageView
         android:id="@+id/sep8"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -355,8 +355,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i8"
             android:layout_width="16dp"
@@ -383,7 +383,7 @@
     <ImageView
         android:id="@+id/sep9"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="7dp"
         android:layerType="software"
         android:src="@drawable/dash_line"
         android:visibility="gone" />
@@ -393,8 +393,8 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
         <ImageView
             android:id="@+id/i9"
             android:layout_width="16dp"
@@ -414,6 +414,158 @@
             android:textSize="13sp" />
         <ImageView
             android:id="@+id/tm9"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/sep10"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layerType="software"
+        android:src="@drawable/dash_line"
+        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row10"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+        <ImageView
+            android:id="@+id/i10"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ti_school" />
+        <TextView
+            android:id="@+id/n10"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Урок"
+            android:textColor="#D8D8D8"
+            android:textSize="13sp" />
+        <ImageView
+            android:id="@+id/tm10"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/sep11"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layerType="software"
+        android:src="@drawable/dash_line"
+        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row11"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+        <ImageView
+            android:id="@+id/i11"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ti_school" />
+        <TextView
+            android:id="@+id/n11"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Урок"
+            android:textColor="#D8D8D8"
+            android:textSize="13sp" />
+        <ImageView
+            android:id="@+id/tm11"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/sep12"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layerType="software"
+        android:src="@drawable/dash_line"
+        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row12"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+        <ImageView
+            android:id="@+id/i12"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ti_school" />
+        <TextView
+            android:id="@+id/n12"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Урок"
+            android:textColor="#D8D8D8"
+            android:textSize="13sp" />
+        <ImageView
+            android:id="@+id/tm12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/sep13"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:layerType="software"
+        android:src="@drawable/dash_line"
+        android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row13"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+        <ImageView
+            android:id="@+id/i13"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ti_school" />
+        <TextView
+            android:id="@+id/n13"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Урок"
+            android:textColor="#D8D8D8"
+            android:textSize="13sp" />
+        <ImageView
+            android:id="@+id/tm13"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp" />

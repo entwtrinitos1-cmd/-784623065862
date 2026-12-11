@@ -48,11 +48,11 @@ object WidgetUpdater {
     private const val RED_TEXT = 0xFFFF5A5F.toInt()
     private const val RED = 0xFFD71921.toInt()
 
-    private val ROWS = intArrayOf(R.id.row0, R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5, R.id.row6, R.id.row7, R.id.row8, R.id.row9)
-    private val SEPS = intArrayOf(R.id.sep0, R.id.sep1, R.id.sep2, R.id.sep3, R.id.sep4, R.id.sep5, R.id.sep6, R.id.sep7, R.id.sep8, R.id.sep9)
-    private val ICONS = intArrayOf(R.id.i0, R.id.i1, R.id.i2, R.id.i3, R.id.i4, R.id.i5, R.id.i6, R.id.i7, R.id.i8, R.id.i9)
-    private val NAMES = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7, R.id.n8, R.id.n9)
-    private val TIMES = intArrayOf(R.id.tm0, R.id.tm1, R.id.tm2, R.id.tm3, R.id.tm4, R.id.tm5, R.id.tm6, R.id.tm7, R.id.tm8, R.id.tm9)
+    private val ROWS = intArrayOf(R.id.row0, R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5, R.id.row6, R.id.row7, R.id.row8, R.id.row9, R.id.row10, R.id.row11, R.id.row12, R.id.row13)
+    private val SEPS = intArrayOf(R.id.sep0, R.id.sep1, R.id.sep2, R.id.sep3, R.id.sep4, R.id.sep5, R.id.sep6, R.id.sep7, R.id.sep8, R.id.sep9, R.id.sep10, R.id.sep11, R.id.sep12, R.id.sep13)
+    private val ICONS = intArrayOf(R.id.i0, R.id.i1, R.id.i2, R.id.i3, R.id.i4, R.id.i5, R.id.i6, R.id.i7, R.id.i8, R.id.i9, R.id.i10, R.id.i11, R.id.i12, R.id.i13)
+    private val NAMES = intArrayOf(R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7, R.id.n8, R.id.n9, R.id.n10, R.id.n11, R.id.n12, R.id.n13)
+    private val TIMES = intArrayOf(R.id.tm0, R.id.tm1, R.id.tm2, R.id.tm3, R.id.tm4, R.id.tm5, R.id.tm6, R.id.tm7, R.id.tm8, R.id.tm9, R.id.tm10, R.id.tm11, R.id.tm12, R.id.tm13)
 
     fun updateAll(c: Context) {
         val mgr = AppWidgetManager.getInstance(c)
@@ -84,10 +84,12 @@ object WidgetUpdater {
             "хім" in n -> R.drawable.ti_flask
             "біолог" in n -> R.drawable.ti_leaf
             "географ" in n -> R.drawable.ti_world
-            "німец" in n || "англ" in n || "мова" in n -> R.drawable.ti_language
+            "німец" in n || "англ" in n -> R.drawable.ti_language
+            "мова" in n -> R.drawable.ti_pencil
             "інформ" in n || "програм" in n -> R.drawable.ti_device_laptop
             "економ" in n -> R.drawable.ti_coin
             "мистец" in n || "малюв" in n -> R.drawable.ti_palette
+            "всесвіт" in n -> R.drawable.ti_hourglass
             "істор" in n -> R.drawable.ti_building_castle
             "літ" in n || "читан" in n -> R.drawable.ti_book
             "навчан" in n || "урок" in n || "школ" in n -> R.drawable.ti_school
